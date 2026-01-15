@@ -4,7 +4,9 @@ import os
 try:
     from robot_hat import Pin, ADC, PWM, Servo, fileDB
     from robot_hat import Grayscale_Module, Ultrasonic, utils
+    on_the_robot = True
 except ImportError:
+    on_the_robot = False
     import sys
     sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
     from sim_robot_hat import Pin, ADC, PWM, Servo, fileDB
@@ -12,9 +14,7 @@ except ImportError:
 import time
 
 logging_format = "%(asctime)s: %(message)s"
-logging.basicConfig(format=logging_format, level=logging.INFO,
- datefmt="'%H:%M:%S")
-
+logging.basicConfig(format=logging_format, level=logging.INFO, datefmt="'%H:%M:%S")
 logging.getLogger().setLevel(logging.DEBUG)
 
 
@@ -61,7 +61,10 @@ class Picarx(object):
         time.sleep(0.2)
 
         # --------- config_flie ---------
-        self.config_flie = fileDB(config, 777, os.getlogin())
+        if on_the_robot:
+            self.config_flie = fileDB(config, 777, os.getlogin())
+        else:
+            self.config_file = None
 
         # --------- servos init ---------
         self.cam_pan = Servo(servo_pins[0])
